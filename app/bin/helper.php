@@ -308,6 +308,18 @@ function cert_info(string $pem): ?array
         'days' => (int) floor(($c['validTo_time_t'] - time()) / 86400), 'sans' => $c['extensions']['subjectAltName'] ?? '', 'fingerprint' => strtoupper(implode(':', str_split((string) openssl_x509_fingerprint($pem, 'sha256'), 2)))];
 }
 
+/** Certificates in a PEM text, by fingerprint; anything else in it (keys, comments) is left out. */
+function pem_certs(string $text): array
+{
+    preg_match_all('/-----BEGIN CERTIFICATE-----.+?-----END CERTIFICATE-----/s', $text, $m);
+    $o = [];
+    foreach ($m[0] as $pem) {
+        $i = cert_info($pem) ?? throw new ApiError('cert.invalid', 400, 'ca');
+        $o[$i['fingerprint']] = $i + ['pem' => $pem];
+    }
+    return $o;
+}
+
 function op_certs(array $a): array
 {
     $p = cert_paths();
@@ -315,6 +327,12 @@ function op_certs(array $a): array
     foreach (['server' => 'certificate', 'ca' => 'ca'] as $k => $f) {
         $i = $p[$f] !== '' ? cert_info((string) @file_get_contents($p[$f])) : null;
         $o[$k] = $i ? $i + ['file' => $p[$f]] : null;
+    }
+    // Every authority in the file may issue client certificates, not only the first one.
+    try {
+        $o['cas'] = array_values(array_map(fn ($i) => array_diff_key($i, ['pem' => 1]), pem_certs($p['ca'] !== '' ? (string) @file_get_contents($p['ca']) : '')));
+    } catch (ApiError) {
+        $o['cas'] = $o['ca'] ? [$o['ca']] : [];
     }
     $o['tls_min'] = conf(RADDB . '/mods-available/eap', 'tls_min_version');
     $o['tls_max'] = conf(RADDB . '/mods-available/eap', 'tls_max_version');
@@ -346,10 +364,31 @@ function op_cert_install(array $a): array
         $files[$p['key']] = ($p['key'] === $p['certificate'] ? $files[$p['certificate']] : '') . $pem;
     }
     if (($a['ca'] ?? '') !== '') {
-        if (!cert_info($a['ca'])) {
+        $new = pem_certs($a['ca']);
+        if (!$new) {
             throw new ApiError('cert.invalid', 400, 'ca');
         }
-        $files[$p['ca']] = rtrim($a['ca']) . "\n";
+        foreach ($new as $i) {
+            if (str_contains((string) (openssl_x509_parse($i['pem'])['extensions']['basicConstraints'] ?? ''), 'CA:FALSE')) {
+                throw new ApiError('cert.not_ca', 400, 'ca');
+            }
+            if ($i['days'] < 0) {
+                throw new ApiError('cert.expired', 400, 'ca');
+            }
+        }
+        $cas = ($a['ca_mode'] ?? '') === 'add' ? pem_certs((string) @file_get_contents($p['ca'])) + $new : $new;
+    } elseif (($a['ca_remove'] ?? '') !== '') {
+        $cas = pem_certs((string) @file_get_contents($p['ca']));
+        if (!isset($cas[$a['ca_remove']])) {
+            throw new ApiError('notfound', 404);
+        }
+        unset($cas[$a['ca_remove']]);
+        if (!$cas) {
+            throw new ApiError('cert.last_ca', 409);
+        }
+    }
+    if (isset($cas)) {
+        $files[$p['ca']] = implode("\n", array_column($cas, 'pem')) . "\n";
     }
     foreach ($files as $f => $c) {
         if (!is_file($f)) {

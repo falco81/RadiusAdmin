@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.5.0 (2026-12-24)
+
+- Certificates: the page says clearly what the server certificate is for and that the authority decides whose certificates get on the Wi-Fi
+- Certificates: the server certificate and the authority are changed separately, with a warning about devices that would lose access
+- Certificates: all accepted authorities are listed; another one can be added for a gradual change and the old one removed later
+- A device certificate or an expired one is refused as an authority
+
 ## 1.4.0 (2026-12-24)
 
 - Test sign-in explains a refusal (blocked user or group, ended access, wrong password, unknown user, unmet conditions) and what to do about it

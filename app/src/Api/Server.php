@@ -67,6 +67,6 @@ final class Server
                 throw new ApiError('text.long', 400, $k);
             }
         }
-        return self::act('cert_install', array_map('strval', array_intersect_key($in, ['certificate' => 1, 'key' => 1, 'ca' => 1, 'passphrase' => 1])), $actor, 'server.certificate');
+        return self::act('cert_install', array_map('strval', array_intersect_key($in, ['certificate' => 1, 'key' => 1, 'ca' => 1, 'ca_mode' => 1, 'ca_remove' => 1, 'passphrase' => 1])), $actor, 'server.certificate', ($in['ca'] ?? '') . ($in['ca_remove'] ?? '') !== '' ? 'CA' : 'server');
     }
 }

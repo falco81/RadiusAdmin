@@ -2,6 +2,17 @@
     "product": "radiusadmin",
     "releases": [
         {
+            "version": "1.5.0",
+            "released": "2026-12-24",
+            "file": "radiusadmin-1.5.0.tar.gz",
+            "size": 209230,
+            "sha256": "7b097e4a1b7136babc24546853c34096156825a8ed2b3978180fd4f3720c0f4a",
+            "notes": {
+                "en": "Certificates: clear explanation of what decides who gets on the Wi-Fi; the authority is changed separately and more than one can be accepted.",
+                "cs": "Certifikáty: jasné vysvětlení, co rozhoduje o vstupu do Wi-Fi; autorita se mění zvlášť a přijímat jich lze i více."
+            }
+        },
+        {
             "version": "1.4.0",
             "released": "2026-12-24",
             "file": "radiusadmin-1.4.0.tar.gz",

@@ -38,10 +38,28 @@ export const certificates = {
   load: () => (isAdmin() ? get('server/certificates') : null),
   view(d) {
     if (!d) return [svHead('certificates'), adminOnly()];
-    const card = (title, c) => h('section.panel.c6', h('header', h('h2', title), c && tag(c.days < 0 ? t('usr.expired') : tn('ct.left', c.days), c.days < 14 ? 'bad' : c.days < 45 ? 'warn' : 'good')), c ? facts([[t('ct.for'), c.subject], [t('ct.by'), c.issuer], [t('ct.valid'), fDT(c.to)], [t('ct.file'), c.file], [t('ct.fp'), h('span.code', c.fingerprint)]]) : t('unknown'));
-    const area = (name, label, hint) => field(name, label, h('textarea.code', { name, rows: 5, spellcheck: 'false' }), hint);
-    return [svHead('certificates', t('ct.lead'), btn(t('ct.replace'), 'refresh', () => sheet(t('ct.replace'), '', (close) => form(h('div.body', h('div', { css: { 'margin-bottom': '18px' } }, note('warn', 'alert', t('ct.warn'))), area('certificate', t('ct.pem')), area('key', t('ct.key')), field('passphrase', `${t('ct.pass')} (${t('optional')})`, inp('passphrase', '', { type: 'password', autocomplete: 'new-password' })), area('ca', `${t('ct.capem')} (${t('optional')})`, t('ct.capem.h'))), h('div.foot', submitBtn(t('ct.replace')), btn(t('cancel'), null, close)), async (v) => { await api('POST', 'server/certificates', v); close(); toast(t('ct.done')); reload(); })))),
-      h('div.cols', { css: { 'margin-top': 0 } }, card(t('ct.server'), d.server), card(t('ct.ca'), d.ca)), d.tls_min && h('p.muted', { css: { 'margin-top': '14px' } }, `${t('ct.tls')}: ${d.tls_min} – ${d.tls_max}`)];
+    const area = (name, label, hint) => field(name, label, h('textarea.code', { name, rows: 6, spellcheck: 'false' }), hint);
+    const left = (c) => tag(c.days < 0 ? t('usr.expired') : tn('ct.left', c.days), c.days < 14 ? 'bad' : c.days < 45 ? 'warn' : 'good');
+    const about = (c) => facts([[t('ct.for'), c.subject], [t('ct.by'), c.issuer], [t('ct.valid'), fDT(c.to)], c.file && [t('ct.file'), c.file], [t('ct.fp'), h('span.code', c.fingerprint)]]);
+    const send = async (v, close) => { await api('POST', 'server/certificates', v); close?.(); toast(t('ct.done')); reload(); };
+    const names = d.cas.map((c) => c.subject).join(', ');
+    const newServer = () => sheet(t('ct.replace'), '', (close) => form(h('div.body', h('div', { css: { 'margin-bottom': '18px' } }, note('warn', 'alert', t('ct.warn'))), area('certificate', t('ct.pem')), area('key', t('ct.key')), field('passphrase', `${t('ct.pass')} (${t('optional')})`, inp('passphrase', '', { type: 'password', autocomplete: 'new-password' }))), h('div.foot', submitBtn(t('ct.replace')), btn(t('cancel'), null, close)), (v) => send(v, close)));
+    const newCa = () => sheet(t('ct.ca.change'), '', (close) => {
+      let mode = 'add'; const say = h('div', { css: { margin: '14px 0 18px' } });
+      const show = () => say.replaceChildren(mode === 'add' ? note('', 'info', t('ct.ca.add.h')) : note('bad', 'alert', h('b', t('ct.ca.swap.h')), h('p', t('ct.ca.swap.h2', { c: names }))));
+      show();
+      return form(h('div.body', segment([['add', t('ct.ca.add')], ['replace', t('ct.ca.swap')]], mode, (v) => { mode = v; show(); }), say, area('ca', t('ct.capem'), t('ct.capem.h'))), h('div.foot', submitBtn(t('save')), btn(t('cancel'), null, close)), async (v) => {
+        if (mode === 'replace' && v.ca.trim() && !(await ask(t('ct.ca.swap.h'), t('ct.ca.swap.h2', { c: names }), t('ct.ca.swap')))) return;
+        await send({ ca: v.ca, ca_mode: mode }, close);
+      });
+    });
+    const drop = async (c) => { if (await ask(t('ct.ca.drop', { c: c.subject }), t('ct.ca.swap.h2', { c: c.subject }), t('ct.ca.drop1')) ) await tryDo(() => send({ ca_remove: c.fingerprint })); };
+    return [svHead('certificates', t('ct.lead')),
+      h('div.cols', { css: { 'margin-top': 0 } },
+        h('section.panel.c6.stack', h('header', { css: { 'margin-bottom': 0 } }, h('h2', t('ct.server')), d.server && left(d.server)), note('', 'server', h('b', t('ct.server.role')), h('p', t('ct.server.role2'))), h('div', d.server ? about(d.server) : t('unknown')), h('div.acts', btn(t('ct.replace'), 'refresh', newServer))),
+        h('section.panel.c6.stack', h('header', { css: { 'margin-bottom': 0 } }, h('h2', t('ct.ca')), d.cas.length === 1 && left(d.cas[0])), note('warn', 'shield', h('b', t('ct.ca.role')), h('p', t('ct.ca.role2', { c: names || t('unknown') }))),
+          d.cas.map((c) => h('div', d.cas.length > 1 && h('div.acts', { css: { 'margin-bottom': '8px' } }, left(c), h('span', { css: { flex: 1 } }), btn(t('ct.ca.drop1'), 'trash', () => drop(c))), about(c))), d.ca && h('p.muted.small', `${t('ct.file')}: ${d.ca.file}`), h('div.acts', btn(t('ct.ca.change'), 'shield', newCa)))),
+      d.tls_min && h('p.muted', { css: { 'margin-top': '14px' } }, `${t('ct.tls')}: ${d.tls_min} – ${d.tls_max}`)];
   },
 };
 

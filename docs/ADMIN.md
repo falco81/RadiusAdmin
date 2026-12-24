@@ -22,6 +22,17 @@ device in Wi-Fi sessions.
 RADIUS server > Test sign-in tries a name and a password. It says why a user is
 refused, or which VLAN and other attributes an accepted user gets.
 
+## Certificates
+
+RADIUS server > Certificates shows two independent things:
+
+- **Server certificate:** proves the server to devices, for certificate and password sign-ins alike. Replacing it does not change who may connect, but devices must trust the new one.
+- **Authority of the devices:** every device with a valid certificate issued by it gets on the Wi-Fi, even without an entry in Users. Password sign-ins are not affected.
+
+To change the authority without cutting devices off, choose Change authority >
+Add another, give devices new certificates, then remove the old authority. Use
+your own private authority, never a public one.
+
 ## Accounting
 
 Access points must send RADIUS accounting, ideally with interim updates.

@@ -150,7 +150,7 @@ export function form(kids, foot, submit) {
     const b = f.querySelector('[type=submit]') || f.parentElement.querySelector(`[form="${f.id}"]`);
     if (b?.disabled) return;
     for (const x of f.querySelectorAll('.err')) x.remove();
-    for (const x of f.querySelectorAll('.bad')) x.classList.remove('bad');
+    for (const x of f.querySelectorAll('[data-field].bad')) x.classList.remove('bad');
     if (b) b.disabled = true;
     try {
       const v = values(f);
@@ -164,7 +164,7 @@ export function form(kids, foot, submit) {
       const box = h('div.err', { role: 'alert' }, errText(e), e.code === 'config.invalid' && e.detail && h('pre.code', e.detail));
       if (at) { at.classList.add('bad'); at.append(box); at.closest('details')?.setAttribute('open', ''); at.scrollIntoView({ block: 'nearest' }); at.querySelector('input,textarea')?.focus(); } else (f.querySelector('.body') || f).append(box), box.scrollIntoView({ block: 'nearest' });
     } finally { if (b) b.disabled = false; }
-  }, oninput: (ev) => { const at = ev.target.closest('.bad'); if (at) { at.classList.remove('bad'); at.querySelector('.err')?.remove(); } } }, kids, foot);
+  }, oninput: (ev) => { const at = ev.target.closest('[data-field].bad'); if (at) { at.classList.remove('bad'); at.querySelector('.err')?.remove(); } } }, kids, foot);
   return f;
 }
 export const submitBtn = (label) => h('button.btn.main', { type: 'submit' }, label);
