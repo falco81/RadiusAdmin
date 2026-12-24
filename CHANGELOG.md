@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.1 (2026-12-24)
+
+- The tabs of Wi-Fi sessions and RADIUS server no longer show a small scroll bar on the right
+- The update repository is filled in also on servers where an empty or a RadiusDeck repository was saved before
+
 ## 1.1.0 (2026-12-24)
 
 - RadiusDeck is now called RadiusAdmin. `./install.sh --upgrade` takes over an installed RadiusDeck with all data
