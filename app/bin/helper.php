@@ -379,7 +379,7 @@ function op_auth_test(array $a): array
     [$code, $out, $err] = sh(['radclient', '-x', '-t', '3', '-r', '1', '-S', $sec, '127.0.0.1:1812', 'auth'], 'User-Name = ' . radius_value($a['user']) . "\nUser-Password = " . radius_value($a['password']) . "\nNAS-Port-Type = Virtual\n", 10);
     unlink($sec);
     $ok = str_contains($out, 'Received Access-Accept');
-    $reply = preg_match('/Received Access-.*?\n(.*)/s', $out, $r) ? array_values(array_filter(array_map('trim', explode("\n", $r[1])), fn ($l) => preg_match('/^[A-Z][\w-]+ = /', $l) && !str_starts_with($l, 'Message-Auth'))) : [];
+    $reply = preg_match('/Received Access-.*?\n(.*)/s', $out, $r) ? array_values(array_filter(array_map('trim', explode("\n", $r[1])), fn ($l) => preg_match('/^[A-Z][\w-]+(?::\d+)? = /', $l) && !str_starts_with($l, 'Message-Auth'))) : [];
     return ['accepted' => $ok, 'answered' => str_contains($out, 'Received Access-'), 'ms' => (int) round((microtime(true) - $t) * 1000), 'reply' => $reply];
 }
 

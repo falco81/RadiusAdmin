@@ -59,13 +59,31 @@ export const files = {
 };
 
 let tested = null;
+/** 'Tunnel-Private-Group-Id:0 = "20"' -> ['Tunnel-Private-Group-Id', '20'] */
+const replyAttr = (l) => { const m = l.match(/^([\w.-]+?)(?::\d+)? = (.*)$/s); return m ? [m[1], m[2].replace(/^"(.*)"$/s, '$1').replace(/\\(["\\])/g, '$1')] : [l, '']; };
+function testResult(r) {
+  if (!r.answered) return note('bad', 'x', h('b', t('ts.silent')), h('p', t('ts.silent2')));
+  const attrs = r.reply.map(replyAttr), one = (n) => attrs.find(([a]) => a.toLowerCase() === n)?.[1];
+  const groups = r.groups.length > 0 && [t('usr.groups'), r.groups.join(', ')], said = one('reply-message') && [t('ts.message'), one('reply-message')];
+  if (!r.accepted) {
+    const { code, detail } = r.reason, d = code === 'expired' && detail ? fDT(detail) : detail;
+    return note('bad', 'x', h('b', t('ts.no', { n: num(r.ms) })), h('p', h('strong', t('ts.r.' + code, { d }))), h('p', t('ts.r2.' + code)),
+      facts([groups, said, r.message && r.message !== 'blocked' && [t('ts.server'), r.message]]));
+  }
+  const vlan = one('tunnel-private-group-id'), timeout = one('session-timeout'), complete = one('tunnel-type') === 'VLAN' && one('tunnel-medium-type') === 'IEEE-802';
+  const known = ['tunnel-private-group-id', 'tunnel-type', 'tunnel-medium-type', 'session-timeout', 'reply-message'];
+  return h('div.stack', note('', 'check', h('b', t('ts.ok', { n: num(r.ms) })),
+    facts([[t('usr.vlan'), vlan || t('ts.novlan')], [t('ts.timeout'), timeout ? `${dur(Number(timeout))} (${num(Number(timeout))} s)` : t('ts.notimeout')], groups, r.expires && [t('usr.expires'), fDT(r.expires)], said, ...attrs.filter(([a]) => !known.includes(a.toLowerCase()))])),
+    vlan && !complete && note('warn', 'alert', t('ts.vlanbad')),
+    r.reply.length > 0 && h('details', h('summary', t('ts.raw')), h('pre.code', { css: { 'white-space': 'pre-wrap' } }, r.reply.join('\n'))));
+}
 export const testing = {
   load: () => ({}),
   view() {
     if (!isAdmin()) return [svHead('test'), adminOnly()];
-    const out = h('div'), draw = () => { const r = tested; out.replaceChildren(r ? note(r.accepted ? '' : 'bad', r.accepted ? 'check' : 'x', h('b', r.answered ? t(r.accepted ? 'ts.ok' : 'ts.no', { n: num(r.ms) }) : t('ts.silent')), r.reply.length > 0 && h('pre.code', { css: { margin: '8px 0 0' } }, r.reply.join('\n'))) : ''); };
+    const out = h('div'), draw = () => out.replaceChildren(tested ? testResult(tested) : '');
     draw();
-    return [svHead('test', t('ts.lead')), h('section.panel', { css: { 'max-width': '520px' } }, form([field('username', t('usr.name'), inp('username')), field('password', t('usr.pw'), inp('password', '', { type: 'password', autocomplete: 'off' }))], h('div.acts', { css: { 'margin-bottom': '16px' } }, submitBtn(t('ts.go'))), async (v) => { tested = await api('POST', 'server/test', v); draw(); }), out)];
+    return [svHead('test', t('ts.lead')), h('section.panel', { css: { 'max-width': '640px' } }, form([field('username', t('usr.name'), inp('username')), field('password', t('usr.pw'), inp('password', '', { type: 'password', autocomplete: 'off' }))], h('div.acts', { css: { 'margin-bottom': '16px' } }, submitBtn(t('ts.go'))), async (v) => { tested = await api('POST', 'server/test', v); draw(); }), out)];
   },
 };
 

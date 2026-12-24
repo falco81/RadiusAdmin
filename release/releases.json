@@ -2,6 +2,17 @@
     "product": "radiusadmin",
     "releases": [
         {
+            "version": "1.4.0",
+            "released": "2026-12-24",
+            "file": "radiusadmin-1.4.0.tar.gz",
+            "size": 206535,
+            "sha256": "784eca6d247645b742a21c76fdba5310aed9861465e65f96dc10f3f47485bbf7",
+            "notes": {
+                "en": "Test sign-in explains why a user is refused and shows the VLAN and other attributes an accepted user gets.",
+                "cs": "Zkouška přihlášení vysvětlí, proč byl uživatel odmítnut, a ukáže VLAN a další parametry, které povolený uživatel dostane."
+            }
+        },
+        {
             "version": "1.3.0",
             "released": "2026-12-24",
             "file": "radiusadmin-1.3.0.tar.gz",

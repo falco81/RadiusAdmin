@@ -19,6 +19,9 @@ Turn on "Require Message-Authenticator" if the access point supports it
 Changes apply at the next sign-in. To apply a block at once, disconnect the
 device in Wi-Fi sessions.
 
+RADIUS server > Test sign-in tries a name and a password. It says why a user is
+refused, or which VLAN and other attributes an accepted user gets.
+
 ## Accounting
 
 Access points must send RADIUS accounting, ideally with interim updates.

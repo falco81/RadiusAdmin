@@ -92,7 +92,7 @@ export function signal(c) {
 export function stateTag(s) { return s === 'online' ? tag([h('span.live'), t('st.online')], 'good') : s === 'ended' ? tag(t('st.ended')) : tag(t('st.' + s), 'warn'); }
 export function reason(r) {
   if (!r) return t('rs.none');
-  const m = [[/^blocked$/, 'blocked'], [/expire/i, 'expired'], [/previously rejected/i, 'rule'], [/incorrect|MS-CHAP2-Response|Password verification/i, 'password'], [/No .*password|known good/i, 'nouser'], [/unfinished|timed? ?out|session/i, 'unfinished'], [/certificate|TLS|unknown ca|verify/i, 'cert']].find(([x]) => x.test(r));
+  const m = [[/^blocked$/, 'blocked'], [/expire/i, 'expired'], [/previously rejected/i, 'rule'], [/incorrect|does not match|MS-CHAP2-Response|Password verification/i, 'password'], [/No .*password|known good|No Auth-Type found/i, 'nouser'], [/unfinished|timed? ?out|session/i, 'unfinished'], [/certificate|TLS|unknown ca|verify/i, 'cert']].find(([x]) => x.test(r));
   return m ? t('rs.' + m[1]) : r;
 }
 export function table(cols, rows, onRow) {

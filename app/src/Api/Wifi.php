@@ -347,6 +347,23 @@ final class Wifi
             'ssid' => $ssid, 'bssid' => $bssid, 'ok' => $ok, 'method' => $r['eap_type'], 'reason' => $ok ? '' : ($r['auth_type'] === 'Reject' ? 'blocked' : radius_unescape((string) $r['reason'])), 'cert' => self::cert($r)];
     }
 
+    public static function lastSigninId(): int
+    {
+        return (int) App::value('SELECT MAX(s.id) FROM ' . self::signinTable() . ' s');
+    }
+
+    /** The sign-in this server recorded for a test it has just sent to itself. */
+    public static function testSignin(int $after, string $user): ?array
+    {
+        foreach (App::all('SELECT s.* FROM ' . self::signinTable() . " s WHERE s.id > ? AND s.nas_ip IN ('', '127.0.0.1') ORDER BY s.id DESC LIMIT 50", [$after]) as $r) {
+            $s = self::signin($r);
+            if ($s['user'] === $user) {
+                return $s;
+            }
+        }
+        return null;
+    }
+
     public static function signins(array $q): array
     {
         $t = self::signinTable();

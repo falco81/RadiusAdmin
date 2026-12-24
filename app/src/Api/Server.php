@@ -21,6 +21,45 @@ final class Server
         return $r;
     }
 
+    /** Test sign-in with the reason of a refusal, taken from the server's own record and the user's entry. */
+    public static function authTest(string $user, string $password, string $actor): array
+    {
+        $after = Wifi::lastSigninId();
+        $r = self::act('auth_test', ['user' => $user, 'password' => $password], $actor, 'server.test', $user);
+        $entry = null;
+        foreach (Users::list()['rows'] as $u) {
+            if (mb_strtolower($u['username']) === mb_strtolower($user)) {
+                $entry = $u;
+            }
+        }
+        $r['groups'] = $entry['groups'] ?? [];
+        $r['expires'] = $entry['expires'] ?? '';
+        if ($r['answered'] && !$r['accepted']) {
+            $r['message'] = Wifi::testSignin($after, $user)['reason'] ?? '';
+            $r['reason'] = self::why($r['message'], $entry);
+        }
+        return $r;
+    }
+
+    /** @return array{code: string, detail: string} */
+    private static function why(string $message, ?array $u): array
+    {
+        $is = fn (string $code, string $detail = '') => ['code' => $code, 'detail' => $detail];
+        $rejected = $message === 'blocked' || $message === '';
+        return match (true) {
+            $rejected && $u && $u['blocked'] => $is('blocked'),
+            $rejected && $u && $u['blocked_by_group'] !== '' => $is('group', $u['blocked_by_group']),
+            $message === 'blocked' => $is('rule'),
+            stripos($message, 'expired') !== false => $is('expired', $u['expires'] ?? ''),
+            (bool) preg_match('/does not match|incorrect/i', $message) => $is('password'),
+            $u === null => $is('missing'),
+            $u['password_type'] === '' => $is('certificate'),
+            // The entry applies only when all its check attributes match the request.
+            str_contains($message, 'No Auth-Type found') && $u['check'] !== [] => $is('conditions', implode(', ', array_map(fn ($c) => "{$c['attribute']} {$c['op']} {$c['value']}", $u['check']))),
+            default => $is('other'),
+        };
+    }
+
     public static function certInstall(array $in, string $actor): array
     {
         foreach (['certificate', 'key', 'ca'] as $k) {

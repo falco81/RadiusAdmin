@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.0 (2026-12-24)
+
+- Test sign-in explains a refusal (blocked user or group, ended access, wrong password, unknown user, unmet conditions) and what to do about it
+- Test sign-in lists what an accepted user gets: VLAN, session length, groups and all other attributes; it warns about an incomplete VLAN
+- Sign-ins: a wrong password is no longer shown as "User has no password here"
+
 ## 1.3.0 (2026-12-24)
 
 - Wi-Fi sessions: "Close all in this list" closes all sessions without a current report at once, not only abandoned ones

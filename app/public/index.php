@@ -158,7 +158,7 @@ function route(string $method, array $p): mixed
             return match ("$method $id") {
                 'POST restart' => Server::act('restart', [], $who, 'server.restart'),
                 'POST check' => Helper::call('check'),
-                'POST test' => Server::act('auth_test', ['user' => (string) ($in['username'] ?? ''), 'password' => (string) ($in['password'] ?? '')], $who, 'server.test', (string) ($in['username'] ?? '')),
+                'POST test' => Server::authTest((string) ($in['username'] ?? ''), (string) ($in['password'] ?? ''), $who),
                 'GET log' => Helper::call('log', ['lines' => (int) ($q['lines'] ?? 300)]),
                 'GET logging' => Helper::call('logging'),
                 'PUT logging' => Server::act('logging_set', array_intersect_key($in, ['auth' => 1, 'auth_badpass' => 1, 'auth_goodpass' => 1]), $who, 'server.logging'),
