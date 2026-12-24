@@ -1,0 +1,16 @@
+{
+    "product": "radiusadmin",
+    "releases": [
+        {
+            "version": "1.1.0",
+            "released": "2026-12-24",
+            "file": "radiusadmin-1.1.0.tar.gz",
+            "size": 202738,
+            "sha256": "f7d0b97510bd31557c08f6c48d5c054040d100dc6bdd44e12e9cdbf8c50adac0",
+            "notes": {
+                "en": "RadiusDeck is now RadiusAdmin. Online updates from GitHub with a choice of versions.",
+                "cs": "RadiusDeck se nově jmenuje RadiusAdmin. Online aktualizace z GitHubu s výběrem verze."
+            }
+        }
+    ]
+}

@@ -1,0 +1,8 @@
+# Private keys never belong here. See docs/RELEASING.md.
+*.key
+*.p12
+*.pfx
+*-keys/
+*.zip
+.DS_Store
+*.swp

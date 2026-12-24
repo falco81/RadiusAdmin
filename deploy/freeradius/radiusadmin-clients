@@ -1,0 +1,66 @@
+# RadiusAdmin - live RADIUS clients (NAS / access points)
+#
+# Managed by RadiusAdmin. Local changes are overwritten by the next upgrade.
+#
+# Instead of reading the "nas" table once at start-up, FreeRADIUS looks a
+# client up the first time it talks to us and remembers it for "lifetime"
+# seconds. RadiusAdmin additionally tells the server to forget a client the
+# moment it is edited or removed, so changes never need a restart.
+# Clients defined in clients.conf keep precedence (most specific match wins).
+
+client radiusadmin_ipv4 {
+	ipaddr = 0.0.0.0/0
+	dynamic_clients = radiusadmin_clients
+	lifetime = 300
+	rate_limit = yes
+}
+
+client radiusadmin_ipv6 {
+	ipv6addr = ::/0
+	dynamic_clients = radiusadmin_clients
+	lifetime = 300
+	rate_limit = yes
+}
+
+server radiusadmin_clients {
+	authorize {
+		if ("%{sql:SELECT id FROM nas WHERE INET6_ATON(nasname) = INET6_ATON('%{%{Packet-Src-IP-Address}:-%{Packet-Src-IPv6-Address}}') OR (INSTR(nasname, '/') > 0 AND (INET_ATON(SUBSTRING_INDEX(nasname, '/', 1)) >> (32 - SUBSTRING_INDEX(nasname, '/', -1))) = (INET_ATON('%{Packet-Src-IP-Address}') >> (32 - SUBSTRING_INDEX(nasname, '/', -1)))) ORDER BY IF(INSTR(nasname, '/') > 0, CAST(SUBSTRING_INDEX(nasname, '/', -1) AS UNSIGNED), 129) DESC LIMIT 1}" =~ /^([0-9]+)$/) {
+			update control {
+				&Tmp-Integer-0 := "%{1}"
+			}
+
+			if (&Packet-Src-IP-Address) {
+				update control {
+					&FreeRADIUS-Client-IP-Address = "%{Packet-Src-IP-Address}"
+				}
+			}
+			else {
+				update control {
+					&FreeRADIUS-Client-IPv6-Address = "%{Packet-Src-IPv6-Address}"
+				}
+			}
+
+			update control {
+				&FreeRADIUS-Client-Secret = "%{sql:SELECT secret FROM nas WHERE id = %{control:Tmp-Integer-0}}"
+				&FreeRADIUS-Client-Shortname = "%{sql:SELECT COALESCE(NULLIF(shortname, ''), nasname) FROM nas WHERE id = %{control:Tmp-Integer-0}}"
+				&FreeRADIUS-Client-NAS-Type = "%{sql:SELECT COALESCE(NULLIF(type, ''), 'other') FROM nas WHERE id = %{control:Tmp-Integer-0}}"
+			}
+
+			if ("%{sql:SELECT require_ma FROM nas WHERE id = %{control:Tmp-Integer-0}}" == "yes") {
+				update control {
+					&FreeRADIUS-Client-Require-MA = yes
+				}
+			}
+
+			if ("%{sql:SELECT server FROM nas WHERE id = %{control:Tmp-Integer-0}}" =~ /^([A-Za-z0-9_.-]+)$/) {
+				update control {
+					&FreeRADIUS-Client-Virtual-Server = "%{1}"
+				}
+			}
+			ok
+		}
+		else {
+			notfound
+		}
+	}
+}

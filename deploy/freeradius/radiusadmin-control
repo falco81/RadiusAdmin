@@ -1,0 +1,9 @@
+# RadiusAdmin - local control socket (root only, used by radmin)
+#
+# Managed by RadiusAdmin. Local changes are overwritten by the next upgrade.
+
+listen {
+	type = control
+	socket = ${run_dir}/radiusadmin.sock
+	mode = rw
+}

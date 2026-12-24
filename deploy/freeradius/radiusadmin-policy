@@ -1,0 +1,28 @@
+# RadiusAdmin - post-auth policies
+#
+# Managed by RadiusAdmin. Local changes are overwritten by the next upgrade.
+
+# Reply attributes (VLAN, session timeout, ...) for 802.1X logins.
+# The eap module short-circuits "authorize", so attributes stored in radreply
+# and radgroupreply would otherwise never reach the access point.
+radiusadmin_reply {
+	if (&EAP-Message) {
+		sql.authorize {
+			fail = 1
+			reject = 1
+			userlock = 1
+			invalid = 1
+			notfound = 1
+		}
+	}
+	noop
+}
+
+# One row per login attempt, with device, access point, method and reason.
+# Passwords are never recorded here.
+radiusadmin_signin {
+	if ("%{sql:INSERT INTO rd_signins (at, username, mac, nas_ip, called, reply, eap_type, auth_type, reason, cert_cn, cert_expires, connect_info) VALUES (NOW(), LEFT('%{%{User-Name}:-}', 128), LEFT('%{%{Calling-Station-Id}:-}', 64), LEFT('%{%{NAS-IP-Address}:-%{%{Packet-Src-IP-Address}:-%{Packet-Src-IPv6-Address}}}', 45), LEFT('%{%{Called-Station-Id}:-}', 128), '%{reply:Packet-Type}', LEFT('%{%{EAP-Type}:-}', 32), LEFT('%{%{control:Auth-Type}:-}', 32), LEFT('%{%{session-state:Module-Failure-Message}:-%{%{Module-Failure-Message}:-}}', 250), LEFT('%{%{TLS-Client-Cert-Common-Name}:-%{%{session-state:TLS-Client-Cert-Common-Name}:-}}', 128), LEFT('%{%{TLS-Client-Cert-Expiration}:-%{%{session-state:TLS-Client-Cert-Expiration}:-}}', 20), LEFT('%{%{Connect-Info}:-}', 128))}") {
+		noop
+	}
+	noop
+}

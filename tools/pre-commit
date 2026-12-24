@@ -1,0 +1,16 @@
+#!/bin/bash
+# Refuses commits that contain a private key. Enable once per clone with:
+#   git config core.hooksPath tools
+PEM='-----BEGIN ([A-Z]+ )*PRIVATE KEY-----'
+if git diff --cached -U0 | grep -aE "^\+.*$PEM" >/dev/null; then
+  echo "Commit refused: a private key is staged." >&2; exit 1
+fi
+if git diff --cached --name-only --diff-filter=d | grep -iE '\.(key|p12|pfx|zip)$' >&2; then
+  echo "Commit refused: the files above look like private keys or archives." >&2; exit 1
+fi
+while read -r f; do
+  if git show ":$f" | tar -xzO 2>/dev/null | grep -aE -- "$PEM" >/dev/null; then
+    echo "Commit refused: $f contains a private key." >&2; exit 1
+  fi
+done < <(git diff --cached --name-only --diff-filter=d | grep '\.tar\.gz$')
+exit 0

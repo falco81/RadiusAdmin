@@ -1,0 +1,10 @@
+[Unit]
+Description=RadiusAdmin nightly backup and maintenance
+
+[Timer]
+OnCalendar=*-*-* 02:17:00
+RandomizedDelaySec=20min
+Persistent=yes
+
+[Install]
+WantedBy=timers.target

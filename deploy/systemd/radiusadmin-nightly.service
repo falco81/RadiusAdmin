@@ -1,0 +1,8 @@
+[Unit]
+Description=RadiusAdmin nightly backup and maintenance
+After=mariadb.service network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/php /opt/radiusadmin/current/app/bin/cron.php nightly
+PrivateTmp=yes

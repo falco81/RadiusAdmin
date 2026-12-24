@@ -1,0 +1,13 @@
+[Unit]
+Description=RadiusAdmin privileged helper socket
+
+[Socket]
+ListenStream=/run/radiusadmin/helper.sock
+SocketUser=root
+SocketGroup=apache
+SocketMode=0660
+Accept=yes
+MaxConnections=32
+
+[Install]
+WantedBy=sockets.target

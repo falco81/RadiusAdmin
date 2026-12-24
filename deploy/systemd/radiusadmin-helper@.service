@@ -1,0 +1,11 @@
+[Unit]
+Description=RadiusAdmin privileged helper
+CollectMode=inactive-or-failed
+
+[Service]
+ExecStart=/usr/bin/php /opt/radiusadmin/current/app/bin/helper.php
+StandardInput=socket
+StandardOutput=socket
+StandardError=journal
+PrivateTmp=yes
+TimeoutStartSec=15min

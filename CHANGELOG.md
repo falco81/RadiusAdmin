@@ -1,0 +1,26 @@
+# Changelog
+
+## 1.1.0 (2026-12-24)
+
+- RadiusDeck is now called RadiusAdmin. `./install.sh --upgrade` takes over an installed RadiusDeck with all data
+- Online updates come from https://github.com/falco81/RadiusAdmin and are ready to use without any setup
+- Settings > Updates offers every newer version with its description, not only the latest one
+- Every package has its own signature, checked before the package is unpacked
+- The release list and its signature are always read from the same commit, so a check right after a release works
+- An interrupted update is reported instead of waiting forever
+- Manual installation and `--upgrade` no longer look at signatures
+- Online updates can use a proxy (`proxy` in `/etc/radiusadmin/config.json`)
+
+## 1.0.0 (2026-12-24)
+
+First release, under the name RadiusDeck.
+
+- Overview, live Wi-Fi sessions, timeline, history with CSV export and usage from 802.1X accounting
+- Devices and sign-in log with the reason of every rejection
+- Users, groups and access points; access point changes apply without a RADIUS restart
+- VLAN and other reply attributes also reach EAP clients
+- RADIUS server status, log, certificates, configuration editor with validation and sign-in test
+- Optional UniFi integration: device names, signal, band, channel, live traffic, disconnect
+- Nightly backups, change history, administrator and read-only roles, two-factor sign-in
+- English and Czech, switched instantly; dark (default) and light theme
+- Signed packages, `--upgrade`, `--rollback`, `--uninstall`, signed online updates from GitHub
