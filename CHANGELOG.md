@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.0 (2026-12-24)
+
+- Wi-Fi sessions: "Close all in this list" closes all sessions without a current report at once, not only abandoned ones
+
 ## 1.2.0 (2026-12-24)
 
 - New passwords of operators, RADIUS users and of your own account are entered twice and compared

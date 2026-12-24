@@ -148,8 +148,9 @@ function route(string $method, array $p): mixed
                 'DELETE' => Nas::delete((int) $id, $who),
             };
         case 'sessions':
-            return match ($id === 'close-stale' ? $id : $sub) {
+            return match (in_array($id, ['close-stale', 'close-silent'], true) ? $id : $sub) {
                 'close-stale' => Wifi::closeStale($who),
+                'close-silent' => Wifi::closeSilent((array) ($in['ids'] ?? []), $who),
                 'close' => Wifi::close((int) $id, $who),
                 'disconnect' => Wifi::disconnect((int) $id, $who),
             };

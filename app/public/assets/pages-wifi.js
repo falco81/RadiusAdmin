@@ -69,7 +69,10 @@ export const live = {
         { label: t('c.user'), cell: who }, { label: t('c.ap'), cell: (s) => [apEl(s.nas, s.nas_ip), s.ssid && h('span.sub', s.ssid)] }, U && { label: t('c.signal'), cell: (s) => signal(uni(s.mac)) || '' }, U && { label: t('c.radio'), cell: (s) => { const u = uni(s.mac); return u ? [u.band, h('span.sub', `↓ ${num(u.down_rate)} Mb/s`)] : ''; } },
         { label: t('c.ip'), cell: (s) => s.ip || uni(s.mac)?.ip || '' }, { label: t('c.time'), num: 1, cell: (s) => durEl(s.start) }, { label: t('c.down'), num: 1, cell: (s) => bytes(Math.max(s.down, uni(s.mac)?.down || 0)) }, { label: t('c.up'), num: 1, cell: (s) => bytes(Math.max(s.up, uni(s.mac)?.up || 0)) },
       ].filter(Boolean), on, openSession) : empty('wifi', t('wf.empty'), t('wf.empty2'))),
-      rest.length > 0 && h('section.panel.flush', { css: { 'margin-top': '18px' } }, h('header', { css: { 'margin-bottom': '4px' } }, h('h2', t('wf.other')), isAdmin() && stale > 0 && btn(t('wf.closeall'), 'check', async () => { const r = await tryDo(() => api('POST', 'sessions/close-stale')); if (r) { toast(tn('wf.closedn', r.closed)); reload(); } })), h('p.muted', { css: { padding: '0 22px' } }, t('wf.other2')),
+      rest.length > 0 && h('section.panel.flush', { css: { 'margin-top': '18px' } }, h('header', { css: { 'margin-bottom': '4px' } }, h('h2', t('wf.other')), isAdmin() && stale > 0 && btn(t('wf.closeall'), 'check', async () => { const r = await tryDo(() => api('POST', 'sessions/close-stale')); if (r) { toast(tn('wf.closedn', r.closed)); reload(); } }), isAdmin() && rest.length > stale && btn(t('wf.closerest'), 'check', async () => {
+        if (!(await ask(t('wf.closerest'), t('wf.closerest2', { n: num(rest.length) }), t('wf.closerest'), false))) return;
+        const r = await tryDo(() => api('POST', 'sessions/close-silent', { ids: rest.map((s) => s.id) })); if (r) { toast(tn('wf.closedn', r.closed)); reload(); }
+      })), h('p.muted', { css: { padding: '0 22px' } }, t('wf.other2')),
         table([{ label: t('c.user'), cell: who }, { label: t('c.ap'), cell: (s) => apEl(s.nas, s.nas_ip) }, { label: t('c.start'), cell: (s) => fDT(s.start) }, { label: t('c.last'), cell: (s) => agoEl(s.last) }, { label: t('c.state'), cell: (s) => stateTag(s.state) }], rest, openSession))];
   },
 };

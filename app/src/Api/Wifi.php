@@ -164,9 +164,11 @@ final class Wifi
     }
 
     /** Ends an open record at the moment it was last known to be alive. */
+    private const CLOSE = "UPDATE radacct SET acctstoptime = COALESCE(acctupdatetime, acctstarttime), acctsessiontime = GREATEST(COALESCE(acctsessiontime, 0), TIMESTAMPDIFF(SECOND, acctstarttime, COALESCE(acctupdatetime, acctstarttime))), acctterminatecause = 'Admin-Reset' WHERE radacctid = ? AND acctstoptime IS NULL";
+
     public static function close(int $id, string $actor): array
     {
-        $n = App::run("UPDATE radacct SET acctstoptime = COALESCE(acctupdatetime, acctstarttime), acctsessiontime = GREATEST(COALESCE(acctsessiontime, 0), TIMESTAMPDIFF(SECOND, acctstarttime, COALESCE(acctupdatetime, acctstarttime))), acctterminatecause = 'Admin-Reset' WHERE radacctid = ? AND acctstoptime IS NULL", [$id]);
+        $n = App::run(self::CLOSE, [$id]);
         App::audit($actor, 'session.close', (string) $id);
         return ['closed' => $n];
     }
@@ -183,6 +185,24 @@ final class Wifi
             App::audit($actor, 'session.close_stale', '', (string) count($rows));
         }
         return ['closed' => count($rows)];
+    }
+
+    /** Closes the given records at their last report, but only those without a current one. */
+    public static function closeSilent(array $ids, string $actor): array
+    {
+        $ids = array_slice(array_values(array_filter(array_map(fn ($i) => is_scalar($i) ? (int) $i : 0, $ids))), 0, 500);
+        $n = 0;
+        if ($ids) {
+            $in = implode(',', $ids);
+            $rows = App::all("SELECT a.radacctid id FROM radacct a WHERE a.radacctid IN ($in) AND a.acctstoptime IS NULL AND " . self::stateSql() . " <> 'online'");
+            foreach ($rows as $r) {
+                $n += App::run(self::CLOSE, [$r['id']]);
+            }
+        }
+        if ($n) {
+            App::audit($actor, 'session.close_silent', '', (string) $n);
+        }
+        return ['closed' => $n];
     }
 
     /** Asks the access point to drop the device through the UniFi controller, or directly by an RFC 5176 Disconnect-Message. */

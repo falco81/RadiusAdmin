@@ -31,6 +31,10 @@ Sessions are shown as:
 Abandoned sessions are closed every night at the time of their last report.
 You can turn this off in Settings > Data and backups.
 
+Sessions without recent news stay open, because the device may still be
+connected. **Close all in this list** in Wi-Fi sessions ends them together with
+the abandoned ones, also at the time of their last report.
+
 ## UniFi
 
 1. In UniFi Network open Settings > Control Plane > Integrations (in older versions Settings > Integrations) and create an API key.

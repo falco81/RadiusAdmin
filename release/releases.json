@@ -2,6 +2,17 @@
     "product": "radiusadmin",
     "releases": [
         {
+            "version": "1.3.0",
+            "released": "2026-12-24",
+            "file": "radiusadmin-1.3.0.tar.gz",
+            "size": 204023,
+            "sha256": "adea4687824f3b26421b290ddaf239baf3a7a634d2638f410a6fae66492eea28",
+            "notes": {
+                "en": "Wi-Fi sessions: all sessions without a current report can be closed at once.",
+                "cs": "Wi-Fi relace: všechny relace bez aktuálního hlášení lze uzavřít najednou."
+            }
+        },
+        {
             "version": "1.2.0",
             "released": "2026-12-24",
             "file": "radiusadmin-1.2.0.tar.gz",
