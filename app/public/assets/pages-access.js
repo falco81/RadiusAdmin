@@ -1,4 +1,4 @@
-import { go, reload, S, h, t, tn, icon, get, api, seg, link, isAdmin, btn, ibtn, tag, empty, note, head, apColor, apEl, table, tryDo, sheet, ask, toast, inp, choice, segment, toggle, field, form, submitBtn, secret, agoEl, copy, errText } from './core.js';
+import { go, reload, S, h, t, tn, icon, get, api, seg, link, isAdmin, btn, ibtn, tag, empty, note, head, apColor, apEl, table, tryDo, sheet, ask, toast, inp, repeat, choice, segment, toggle, field, form, submitBtn, secret, agoEl, copy, errText } from './core.js';
 import { num, dur, fDT, fDate, parse } from './i18n.js';
 
 const OPS = [':=', '=', '==', '+=', '!=', '>', '>=', '<', '<=', '=~', '!~', '=*', '!*'];
@@ -14,11 +14,15 @@ function rules(r) {
   const check = attributes('check', t('usr.check'), r.check || []), reply = attributes('reply', t('usr.reply'), r.reply || []);
   return { read: () => ({ check: check.read(), reply: reply.read() }), limits: h('div.two', field('vlan', t('usr.vlan'), inp('vlan', r.vlan), t('usr.vlan.h')), field('timeout', t('usr.timeout'), inp('timeout', r.timeout, { inputmode: 'numeric' }))), adv: h('details', { open: !!(r.check?.length || r.reply?.length) }, h('summary', t('usr.adv')), h('p.muted.small', { css: { 'margin-bottom': '14px' } }, t('usr.adv.h')), check, reply) };
 }
-/** Input with generate, show and copy, used for passwords and shared secrets. */
-function secretField(name, label, hint, len, load) {
+/** Input with generate, show and copy, used for passwords and shared secrets. "again" is the field from repeat(). */
+function secretField(name, label, hint, len, load, again) {
   const i = inp(name, '', { type: 'password', autocomplete: 'new-password' });
-  const see = ibtn(t('show'), 'eye', () => { i.type = i.type === 'password' ? 'text' : 'password'; });
-  return h('div.field', { 'data-field': name }, h('label.lb', { for: (i.id = 's-' + name) }, label), h('div.with', i, see, ibtn(t('copy'), 'copy', () => i.value && copy(i.value)), ibtn(t('generate'), 'dice', () => { i.value = secret(len); i.type = 'text'; i.dispatchEvent(new Event('input', { bubbles: true })); })), hint && h('div.hint', hint), load && h('div.hint', h('a', { href: '#', onclick: async (e) => { e.preventDefault(); const v = await tryDo(load); if (v) { i.value = v; i.type = 'text'; } } }, load.label)));
+  const j = again?.querySelector('input');
+  const mode = (type) => { i.type = type; if (j) j.type = type; };
+  // A generated or stored value needs no retyping.
+  const fill = (v) => { i.value = v; if (j) j.value = v; mode('text'); };
+  const see = ibtn(t('show'), 'eye', () => mode(i.type === 'password' ? 'text' : 'password'));
+  return h('div.field', { 'data-field': name }, h('label.lb', { for: (i.id = 's-' + name) }, label), h('div.with', i, see, ibtn(t('copy'), 'copy', () => i.value && copy(i.value)), ibtn(t('generate'), 'dice', () => { fill(secret(len)); i.dispatchEvent(new Event('input', { bubbles: true })); })), hint && h('div.hint', hint), load && h('div.hint', h('a', { href: '#', onclick: async (e) => { e.preventDefault(); const v = await tryDo(load); if (v) fill(v); } }, load.label)));
 }
 
 // ---- users ----
@@ -28,12 +32,13 @@ export async function userForm(u, groups, isNew = !u?.saved) {
   sheet(isNew ? t('usr.add') : u.username, !isNew && t('usr.edit'), (close) => {
     const r = rules(u), hint = h('p.hint.muted.small', { css: { margin: '7px 0 17px' } });
     const load = !isNew && u.password_type === 'Cleartext-Password' ? Object.assign(async () => (await get(`users/${seg(u.username)}/password`)).password, { label: t('usr.reveal') }) : null;
-    const pw = secretField('password', t('usr.pw'), !isNew && u.password_type ? t('usr.pw.keep') : null, 16, load);
-    const show = () => { pw.hidden = method !== 'password'; hint.textContent = t(method === 'password' ? 'usr.pass.h' : 'usr.cert.h'); };
+    const again = repeat('password');
+    const pw = secretField('password', t('usr.pw'), !isNew && u.password_type ? t('usr.pw.keep') : null, 16, load, again);
+    const show = () => { pw.hidden = again.hidden = method !== 'password'; hint.textContent = t(method === 'password' ? 'usr.pass.h' : 'usr.cert.h'); };
     show();
     return form(h('div.body',
       field('username', t('usr.name'), inp('username', u.username), t('usr.name.h')),
-      h('span.lb', { css: { 'font-weight': 600, display: 'block', 'margin-bottom': '5px' } }, t('usr.method')), segment([['certificate', t('usr.cert')], ['password', t('usr.pass')]], method, (v) => { method = v; show(); }), hint, pw,
+      h('span.lb', { css: { 'font-weight': 600, display: 'block', 'margin-bottom': '5px' } }, t('usr.method')), segment([['certificate', t('usr.cert')], ['password', t('usr.pass')]], method, (v) => { method = v; show(); }), hint, pw, again,
       toggle('blocked', t('usr.blocked'), t('usr.blocked.h'), u.blocked),
       h('div.two', field('expires', t('usr.expires'), inp('expires', (u.expires || '').replace(' ', 'T'), { type: 'datetime-local' }), t('usr.expires.h')), field('name', t('usr.full'), inp('name', u.name))),
       h('div.field', { 'data-field': 'groups' }, h('span.lb', t('usr.groups')), groups.length ? h('div.chips', groups.map((g) => h('label', h('input', { type: 'checkbox', name: 'groups', value: g, 'data-list': 1, checked: (u.groups || []).includes(g) }), h('span', g)))) : h('div.hint', t('usr.nogroups'))),

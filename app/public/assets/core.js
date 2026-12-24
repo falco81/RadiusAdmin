@@ -138,6 +138,8 @@ export function ask(title, text, action, danger = true) {
 let fid = 0;
 export function field(name, label, input, hint) { const id = 'f' + ++fid; input.id ||= id; return h('div.field', { 'data-field': name }, label && h('label.lb', { for: input.id }, label), input.dataset.wrap ? input : input, hint && h('div.hint', hint)); }
 export const inp = (name, value, extra = {}) => h('input', { type: 'text', name, value: value ?? '', autocomplete: 'off', spellcheck: 'false', ...extra });
+/** Second input for a new password; form() refuses to send the form when the two differ. */
+export const repeat = (name) => field(name + '_repeat', t('pw.repeat'), inp(name + '_repeat', '', { type: 'password', autocomplete: 'new-password', 'data-repeat': name }));
 export function choice(name, options, value) { const s = h('select', { name }, options.map(([v, l]) => h('option', { value: v, selected: v === value }, l))); return s; }
 export function toggle(name, label, hint, on, onchange) { return h('label.switch', { 'data-field': name }, h('input', { type: 'checkbox', name, checked: on, onchange }), h('span', h('b', label), hint && h('small', hint))); }
 export function segment(options, value, on) { const e = h('div.seg', { role: 'group' }, options.map(([v, l]) => h('button', { type: 'button', 'aria-pressed': String(v === value), onclick: () => { for (const b of e.children) b.setAttribute('aria-pressed', String(b.dataset.v === String(v))); on(v); }, 'data-v': v }, l))); return e; }
@@ -150,7 +152,14 @@ export function form(kids, foot, submit) {
     for (const x of f.querySelectorAll('.err')) x.remove();
     for (const x of f.querySelectorAll('.bad')) x.classList.remove('bad');
     if (b) b.disabled = true;
-    try { await submit(values(f), f); } catch (e) {
+    try {
+      const v = values(f);
+      for (const x of f.querySelectorAll('[data-repeat]')) {
+        if (x.value !== v[x.dataset.repeat] && !x.closest('[hidden]')) throw new ApiErr({ code: 'password.mismatch', field: x.name }, 0);
+        delete v[x.name];
+      }
+      await submit(v, f);
+    } catch (e) {
       const at = e.field && f.querySelector(`[data-field="${e.field}"]`);
       const box = h('div.err', { role: 'alert' }, errText(e), e.code === 'config.invalid' && e.detail && h('pre.code', e.detail));
       if (at) { at.classList.add('bad'); at.append(box); at.closest('details')?.setAttribute('open', ''); at.scrollIntoView({ block: 'nearest' }); at.querySelector('input,textarea')?.focus(); } else (f.querySelector('.body') || f).append(box), box.scrollIntoView({ block: 'nearest' });

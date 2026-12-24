@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.0 (2026-12-24)
+
+- New passwords of operators, RADIUS users and of your own account are entered twice and compared
+- Overview: signal and time of the connected devices line up in columns
+
 ## 1.1.1 (2026-12-24)
 
 - The tabs of Wi-Fi sessions and RADIUS server no longer show a small scroll bar on the right

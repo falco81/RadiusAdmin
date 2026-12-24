@@ -193,6 +193,8 @@ dialog.ask { border-radius: 14px; width: min(440px, calc(100vw - 32px)); padding
 
 /* lists */
 .rows { display: grid; } .rows > * { display: flex; gap: 14px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line-2); } .rows > *:first-child { border-top: 0; padding-top: 0; } .rows .t { flex: 1; min-width: 0; } .rows .t b { font-weight: 600; display: block; overflow-wrap: anywhere; } .rows .t span { color: var(--ink-2); font-size: .9rem; }
+/* Shared columns, so that signal and time line up in all rows. */
+.rows.aligned { grid-template-columns: auto minmax(0, 1fr) auto auto; column-gap: 14px; } .rows.aligned > * { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; } .rows.aligned .end { text-align: right; white-space: nowrap; }
 .rows a.t { color: inherit; text-decoration: none; }
 .badge { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: var(--brand-soft); color: var(--brand); flex: none; } .badge.bad { background: var(--bad-soft); color: var(--bad); } .badge.warn { background: var(--warn-soft); color: var(--warn); } .badge.good { background: var(--good-soft); color: var(--good); }
 .apgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 18px; }
